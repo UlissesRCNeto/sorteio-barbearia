@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sorteio da Barbearia</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#d4af37" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sorteio Barber" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="barber-stripe-top" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">💈</div>
+        <div>
+          <h1 id="shopNameDisplay" class="brand-title">Barbearia Clássica</h1>
+          <p class="brand-subtitle">
+            <span id="screenModeLabel">Bônus da Promoção</span> • <span id="chanceBadge">10%</span> de chance de ganhar
+          </p>
+        </div>
+      </div>
+
+      <!-- Actions shown in Customer Screen -->
+      <div id="clientTopbarActions" class="topbar-actions">
+        <button id="soundToggleBtn" class="btn btn-ghost" type="button" title="Alternar som">
+          <span id="soundIcon">🔊</span>
+          <span class="hide-mobile">Som</span>
+        </button>
+        <button id="openAdminBtn" class="btn btn-outline" type="button">
+          🔐 Área ADM
+        </button>
+      </div>
+
+      <!-- Actions shown in Admin Screen -->
+      <div id="adminTopbarActions" class="topbar-actions hidden">
+        <button id="authorizeAndGoClientBtn" class="btn btn-outline" type="button">
+          🔓 Liberar 1 Giro e Ir para Cliente
+        </button>
+        <button id="backToClientBtn" class="btn btn-gold" type="button">
+          🎯 Tela do Cliente
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== TELA DO CLIENTE (BÔNUS PROMOCIONAL) ==================== -->
+    <main id="clientView" class="main-grid">
+      <section class="wheel-stage card">
+        <div class="promo-banner">
+          <span class="promo-pill">🎁 BÔNUS DA PROMOÇÃO</span>
+          <h2 id="promoTitleDisplay" class="promo-title">Gire a Roleta e Concorra a Prêmios!</h2>
+          <p id="promoSubtitleDisplay" class="promo-subtitle">
+            Benefício exclusivo da promoção • Concorra na hora a cortes, barba, produtos e muito mais.
+          </p>
+        </div>
+
+        <div class="customer-bar" id="customerInputGroup">
+          <label for="customerNameInput" class="sr-only">Nome do cliente</label>
+          <input
+            id="customerNameInput"
+            type="text"
+            maxlength="40"
+            placeholder="Digite seu nome (opcional)"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="wheel-wrapper">
+          <div class="wheel-pointer" aria-hidden="true">▼</div>
+          <canvas id="wheelCanvas" width="520" height="520" aria-label="Roleta de sorteio"></canvas>
+          <button id="spinCenterBtn" class="spin-center-btn" type="button" aria-label="Girar roleta">
+            GIRAR
+          </button>
+        </div>
+
+        <div class="spin-controls">
+          <div id="spinAuthBadge" class="spin-auth-badge hidden"></div>
+          <button id="spinBtn" class="btn btn-gold btn-lg" type="button">
+            🎰 Girar Roleta
+          </button>
+          <p id="statusHint" class="status-hint">Toque em girar para testar sua sorte na promoção!</p>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <section class="card prizes-card">
+          <div class="section-header">
+            <h2 class="section-title">Prêmios da Promoção</h2>
+            <span id="totalChancePill" class="chance-pill">10% de chance</span>
+          </div>
+          <ul id="prizesDisplayList" class="prizes-list"></ul>
+          <p class="prizes-footnote">
+            Ao girar, você tem <strong id="footnoteChance">10%</strong> de chance de cair na fatia premiada e ganhar um dos prêmios acima.
+          </p>
+        </section>
+
+        <section class="card rules-card">
+          <h2 class="section-title">Como Funciona o Bônus</h2>
+          <ol class="rules-list">
+            <li>Participe da promoção vigente na barbearia para ganhar direito ao giro.</li>
+            <li>Se a roleta exigir liberação, solicite o código ao barbeiro ou administrador.</li>
+            <li>Caiu na fatia dourada? Mostre a tela premiada no balcão e retire na hora!</li>
+          </ol>
+        </section>
+      </aside>
+    </main>
+
+    <!-- ==================== TELA DO ADMINISTRADOR ==================== -->
+    <section id="adminView" class="admin-layout hidden" aria-label="Painel do Administrador">
+      <!-- Metrics + Simulation -->
+      <div class="admin-top-grid">
+        <section class="card stats-card">
+          <div class="section-header">
+            <h2 class="section-title">📊 Desempenho da Promoção</h2>
+            <span id="adminSpinCodeStatus" class="chance-pill">Código livre</span>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="stat-label">Total de Giros</span>
+              <strong id="statTotalSpins" class="stat-value">0</strong>
+            </div>
+            <div class="stat-box stat-box-gold">
+              <span class="stat-label">Prêmios Ganhos</span>
+              <strong id="statTotalWins" class="stat-value">0</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Taxa Real</span>
+              <strong id="statWinRate" class="stat-value">0%</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="card sim-card">
+          <h2 class="section-title">🧪 Auditoria de Probabilidade</h2>
+          <p class="small-muted">
+            Simule 10.000 giros com as configurações atuais para conferir se a taxa real bate com os <strong id="simTargetPct">10%</strong> configurados.
+          </p>
+          <div class="sim-actions">
+            <button id="runSimulationBtn" class="btn btn-outline btn-sm" type="button">
+              Simular 10.000 giros
+            </button>
+          </div>
+          <p id="simulationResult" class="sim-result hidden"></p>
+        </section>
+      </div>
+
+      <!-- Configuration + Prizes -->
+      <div class="admin-main-grid">
+        <section class="card admin-card">
+          <div class="section-header">
+            <h2 class="section-title">⚙️ Configurações da Promoção e Segurança</h2>
+          </div>
+
+          <div class="admin-form">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="shopNameInput">Nome da Barbearia</label>
+                <input id="shopNameInput" type="text" maxlength="40" class="input-field" />
+              </div>
+
+              <div class="form-group">
+                <label for="winChanceInput">Chance Total de Prêmio (%)</label>
+                <div class="range-row">
+                  <input id="winChanceInput" type="number" min="0" max="100" step="1" class="input-field input-narrow" />
+                  <span class="hint-inline">Padrão: 10% (90% sem prêmio)</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="promoTitleInput">Título da Promoção (Tela do Cliente)</label>
+              <input id="promoTitleInput" type="text" maxlength="60" class="input-field" />
+            </div>
+
+            <div class="form-group">
+              <label for="promoSubtitleInput">Descrição do Bônus (Tela do Cliente)</label>
+              <input id="promoSubtitleInput" type="text" maxlength="120" class="input-field" />
+            </div>
+
+            <div class="toggles-stack">
+              <label class="checkbox-label">
+                <input id="requireNameCheckbox" type="checkbox" />
+                <span>Exigir nome do cliente antes de girar</span>
+              </label>
+
+              <label class="checkbox-label">
+                <input id="requireSpinCodeCheckbox" type="checkbox" />
+                <span>Exigir código do administrador para girar a roleta</span>
+              </label>
+
+              <div id="spinCodeConfigRow" class="sub-config-box hidden">
+                <label for="spinCodeInput">Código de liberação do giro</label>
+                <input id="spinCodeInput" type="text" maxlength="20" class="input-field input-medium" placeholder="Ex: BARBER10 ou 4321" />
+                <p id="spinCodePinWarning" class="tip-warning hidden">
+                  💡 Dica: ative também o PIN da Área ADM abaixo para impedir que clientes acessem este código.
+                </p>
+              </div>
+
+              <label class="checkbox-label">
+                <input id="pinEnabledCheckbox" type="checkbox" />
+                <span>Proteger Área ADM com PIN</span>
+              </label>
+
+              <div id="pinConfigRow" class="sub-config-box hidden">
+                <label for="pinCodeInput">PIN de acesso à Área ADM (números)</label>
+                <input id="pinCodeInput" type="text" inputmode="numeric" maxlength="10" class="input-field input-narrow" placeholder="Ex: 1234" />
+              </div>
+            </div>
+
+            <div class="admin-save-bar">
+              <button id="resetDefaultsBtn" class="btn btn-ghost-danger btn-sm" type="button">Restaurar padrão</button>
+              <div class="footer-right">
+                <span id="adminSaveStatus" class="save-status hidden">✅ Alterações salvas!</span>
+                <button id="saveSettingsBtn" class="btn btn-gold" type="button">💾 Salvar Configurações</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card admin-card">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">🎁 Prêmios e Pesos</h2>
+              <p class="small-muted">Defina ícone, nome, peso relativo e estoque (vazio = ilimitado).</p>
+            </div>
+            <button id="addPrizeBtn" class="btn btn-outline btn-sm" type="button">+ Adicionar Prêmio</button>
+          </div>
+
+          <div id="prizesEditorList" class="prizes-editor-list"></div>
+        </section>
+      </div>
+
+      <!-- Full History Table -->
+      <section class="card admin-card">
+        <div class="section-header history-header-wrap">
+          <div>
+            <h2 class="section-title">📋 Histórico de Giros</h2>
+            <span id="historySummaryText" class="small-muted">0 registros</span>
+          </div>
+          <div class="history-toolbar-actions">
+            <input
+              id="historySearchInput"
+              type="text"
+              class="input-field input-sm-search"
+              placeholder="Buscar cliente ou prêmio..."
+            />
+            <select id="historyFilterSelect" class="input-field input-sm-select" aria-label="Filtrar histórico">
+              <option value="all">Todos os giros</option>
+              <option value="wins">Somente ganhadores</option>
+            </select>
+            <button id="exportCsvBtn" class="btn btn-outline btn-sm" type="button">⬇️ Exportar CSV</button>
+            <button id="clearHistoryBtn" class="btn btn-ghost-danger btn-sm" type="button">🗑️ Limpar</button>
+          </div>
+        </div>
+
+        <div class="history-table-wrap admin-history-scroll">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Data/Hora</th>
+                <th>Cliente</th>
+                <th>Resultado</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Result Modal -->
+  <div id="resultModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <div class="modal-card result-modal-card">
+      <div id="resultEmoji" class="result-emoji">🎉</div>
+      <h2 id="resultTitle" class="result-title">Parabéns!</h2>
+      <p id="resultMessage" class="result-message"></p>
+      <div id="resultCustomerTag" class="result-customer hidden"></div>
+      <button id="closeResultBtn" class="btn btn-gold btn-lg" type="button">Continuar</button>
+    </div>
+  </div>
+
+  <!-- Spin Authorization Modal -->
+  <div id="spinCodeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="spinCodeModalTitle">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2 id="spinCodeModalTitle">🔐 Liberar Giro</h2>
+        <button id="closeSpinCodeBtn" class="icon-close" type="button" aria-label="Fechar">✕</button>
+      </div>
+      <p class="modal-desc">Digite o código configurado pelo administrador para liberar 1 giro na roleta.</p>
+      <input
+        id="spinAuthInput"
+        type="password"
+        maxlength="20"
+        placeholder="Código de liberação"
+        class="input-field"
+        autocomplete="off"
+      />
+      <p id="spinAuthError" class="error-text hidden">Código incorreto. Solicite ao administrador.</p>
+      <div class="modal-actions modal-actions-spread">
+        <button id="unlockOnlyBtn" class="btn btn-outline btn-sm" type="button">Liberar para Cliente</button>
+        <button id="unlockAndSpinBtn" class="btn btn-gold btn-sm" type="button">Liberar e Girar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin PIN Modal -->
+  <div id="pinModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2 id="pinModalTitle">🔒 Acesso do Administrador</h2>
+        <button id="closePinBtn" class="icon-close" type="button" aria-label="Fechar">✕</button>
+      </div>
+      <p class="modal-desc">Digite o PIN para acessar a tela de administração.</p>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="10" placeholder="Digite o PIN" class="input-field" />
+      <p id="pinError" class="error-text hidden">PIN incorreto. Tente novamente.</p>
+      <div class="modal-actions">
+        <button id="confirmPinBtn" class="btn btn-gold" type="button">Entrar na Área ADM</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => {
+          console.warn("ServiceWorker não registrado:", err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
