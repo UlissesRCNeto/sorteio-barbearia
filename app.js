@@ -22,12 +22,7 @@
   };
 
   const LOSE_SLICE_LABELS = [
-    "Não foi dessa vez",
-    "Quase lá!",
-    "Tente na próxima",
-    "Sem prêmio",
-    "Na próxima vai!",
-    "Boa sorte depois!"
+    "Tente outra vez"
   ];
 
   let state = loadState();
@@ -217,51 +212,51 @@
 
   function buildWheelSlices() {
     const available = getAvailablePrizes();
-    const chance = available.length > 0 ? clamp(Math.round(Number(state.winChancePercent) || 0), 0, 100) : 0;
+    const chance = available.length > 0 ? clamp(Number(state.winChancePercent) || 0, 0, 100) : 0;
 
-    let totalSlices = 10;
-    let winSlicesCount = 0;
-
-    if (chance === 0) {
-      totalSlices = 10;
-      winSlicesCount = 0;
-    } else if (chance === 100) {
-      totalSlices = 10;
-      winSlicesCount = 10;
-    } else if (chance % 10 === 0) {
-      totalSlices = 10;
-      winSlicesCount = chance / 10;
-    } else if (chance % 5 === 0) {
-      totalSlices = 20;
-      winSlicesCount = chance / 5;
-    } else {
-      totalSlices = 10;
-      winSlicesCount = Math.max(1, Math.round(chance / 10));
+    if (available.length === 0 || chance <= 0) {
+      return Array.from({ length: 8 }, () => ({
+        isWin: false,
+        prizeId: null,
+        label: LOSE_SLICE_LABELS[0]
+      }));
     }
 
-    const winLabel = available.length === 1
-      ? `${available[0].emoji || "🎁"} ${available[0].name}`
-      : "★ PRÊMIO!";
+    // Build distributed prize slots (repeat when few prizes so the wheel looks full)
+    const prizeSlots = [];
+    const targetPrizeSlots = available.length >= 6 ? available.length : Math.max(6, available.length * 2);
+    for (let i = 0; i < targetPrizeSlots; i++) {
+      const p = available[i % available.length];
+      prizeSlots.push({
+        isWin: true,
+        prizeId: p.id,
+        label: `${p.emoji || "🎁"} ${p.name}`
+      });
+    }
 
-    const winIndices = new Set();
-    if (winSlicesCount > 0) {
-      for (let k = 0; k < winSlicesCount; k++) {
-        const idx = Math.floor((k * totalSlices) / winSlicesCount);
-        winIndices.add(idx);
-      }
+    if (chance >= 100) {
+      return prizeSlots;
+    }
+
+    // Distribute 3 "Tente outra vez" slices evenly around the wheel
+    const loseCount = 3;
+    const totalSlices = prizeSlots.length + loseCount;
+    const loseIndices = new Set();
+    for (let k = 0; k < loseCount; k++) {
+      loseIndices.add(Math.floor((k * totalSlices) / loseCount));
     }
 
     const slices = [];
-    let loseCounter = 0;
+    let prizeCursor = 0;
     for (let i = 0; i < totalSlices; i++) {
-      if (winIndices.has(i)) {
-        slices.push({ isWin: true, label: winLabel });
-      } else {
+      if (loseIndices.has(i)) {
         slices.push({
           isWin: false,
-          label: LOSE_SLICE_LABELS[loseCounter % LOSE_SLICE_LABELS.length]
+          prizeId: null,
+          label: LOSE_SLICE_LABELS[0]
         });
-        loseCounter++;
+      } else {
+        slices.push(prizeSlots[prizeCursor++]);
       }
     }
     return slices;
@@ -279,6 +274,7 @@
 
     const n = wheelSlices.length;
     const sliceAngle = (2 * Math.PI) / n;
+    let prizeColorToggle = 0;
 
     wheelSlices.forEach((slice, i) => {
       const startAngle = currentRotation + i * sliceAngle;
@@ -290,18 +286,19 @@
       ctx.closePath();
 
       if (slice.isWin) {
+        ctx.fillStyle = prizeColorToggle % 2 === 0 ? "#faf9f6" : "#ebe5d8";
+        prizeColorToggle++;
+      } else {
         const grad = ctx.createRadialGradient(cx, cy, 20, cx, cy, radius);
         grad.addColorStop(0, "#2f3642");
-        grad.addColorStop(0.65, "#1e232a");
-        grad.addColorStop(1, "#14181d");
+        grad.addColorStop(0.7, "#1e232a");
+        grad.addColorStop(1, "#15191f");
         ctx.fillStyle = grad;
-      } else {
-        ctx.fillStyle = i % 2 === 0 ? "#faf9f6" : "#eae8e1";
       }
       ctx.fill();
 
-      ctx.lineWidth = slice.isWin ? 2.5 : 1.5;
-      ctx.strokeStyle = slice.isWin ? "#c8b087" : "rgba(30, 35, 42, 0.14)";
+      ctx.lineWidth = slice.isWin ? 1.5 : 2;
+      ctx.strokeStyle = slice.isWin ? "rgba(30, 35, 42, 0.16)" : "#c8b087";
       ctx.stroke();
 
       ctx.save();
@@ -310,14 +307,14 @@
       ctx.textAlign = "right";
       ctx.textBaseline = "middle";
 
-      const fontSize = n > 12 ? 12 : 14;
+      const fontSize = n > 12 ? 12 : 13.5;
       ctx.font = slice.isWin
-        ? `700 ${fontSize + 2}px Montserrat, sans-serif`
-        : `600 ${fontSize}px Montserrat, sans-serif`;
-      ctx.fillStyle = slice.isWin ? "#f7f3e8" : "#1e232a";
+        ? `600 ${fontSize}px Montserrat, sans-serif`
+        : `700 ${fontSize}px Montserrat, sans-serif`;
+      ctx.fillStyle = slice.isWin ? "#1e232a" : "#f7f3e8";
 
       const text = slice.label.length > 18 ? slice.label.slice(0, 17) + "…" : slice.label;
-      ctx.fillText(text, radius - 22, 0);
+      ctx.fillText(text, radius - 20, 0);
       ctx.restore();
     });
 
@@ -393,10 +390,20 @@
     });
   }
 
-  function pickTargetSliceIndex(won) {
+  function pickTargetSliceIndex(outcome) {
+    if (outcome.won && outcome.prize) {
+      const exactMatches = [];
+      wheelSlices.forEach((s, idx) => {
+        if (s.isWin && s.prizeId === outcome.prize.id) exactMatches.push(idx);
+      });
+      if (exactMatches.length > 0) {
+        return exactMatches[Math.floor(secureRandom() * exactMatches.length)];
+      }
+    }
+
     const matching = [];
     wheelSlices.forEach((s, idx) => {
-      if (s.isWin === won) matching.push(idx);
+      if (s.isWin === outcome.won) matching.push(idx);
     });
     if (matching.length === 0) return 0;
     const pick = Math.floor(secureRandom() * matching.length);
@@ -435,7 +442,7 @@
     el.statusHint.textContent = "Girando a roleta... boa sorte!";
 
     const outcome = drawOutcome(state, true);
-    const targetIdx = pickTargetSliceIndex(outcome.won);
+    const targetIdx = pickTargetSliceIndex(outcome);
 
     const n = wheelSlices.length;
     const sliceAngle = (2 * Math.PI) / n;
