@@ -1,10 +1,10 @@
-const CACHE_NAME = "barber-sorteio-v3";
+const CACHE_NAME = "barber-sorteio-v5";
 const APP_ASSETS = [
   "./",
   "./index.html",
   "./admin.html",
-  "./styles.css",
-  "./app.js",
+  "./styles.css?v=5",
+  "./app.js?v=5",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png"
@@ -12,7 +12,9 @@ const APP_ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_ASSETS))
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.addAll(APP_ASSETS.map((url) => new Request(url, { cache: "reload" })))
+    )
   );
   self.skipWaiting();
 });
@@ -30,6 +32,8 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
+// Network-first when online (always picks up GitHub Pages updates),
+// falling back to cache when offline.
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
 
@@ -39,15 +43,14 @@ self.addEventListener("fetch", (event) => {
   }
 
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).then((response) => {
+    fetch(event.request, { cache: "no-cache" })
+      .then((response) => {
         if (response && response.status === 200) {
           const copy = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
         }
         return response;
-      });
-    })
+      })
+      .catch(() => caches.match(event.request))
   );
 });

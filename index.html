@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
   <div class="architectural-stripe-top" aria-hidden="true"></div>
@@ -31,7 +31,7 @@
         <div>
           <h1 id="shopNameDisplay" class="brand-title">SEVERO'S</h1>
           <p class="brand-subtitle">
-            <span id="screenModeLabel">Bônus da Promoção</span> • <span id="chanceBadge">10%</span> de chance de ganhar
+            <span id="screenModeLabel">Bônus da Promoção</span>
           </p>
         </div>
       </div>
@@ -98,11 +98,10 @@
         <section class="card prizes-card">
           <div class="section-header">
             <h2 class="section-title">Prêmios da Promoção</h2>
-            <span id="totalChancePill" class="chance-pill">10% de chance</span>
           </div>
           <ul id="prizesDisplayList" class="prizes-list"></ul>
           <p class="prizes-footnote">
-            Ao girar, você tem <strong id="footnoteChance">10%</strong> de chance de cair na fatia premiada e ganhar um dos prêmios acima.
+            Gire a roleta e concorra a qualquer um dos prêmios disponíveis acima!
           </p>
         </section>
 
@@ -342,13 +341,21 @@
     </div>
   </div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=5"></script>
   <script>
     if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch((err) => {
-          console.warn("ServiceWorker não registrado:", err);
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          if (refreshing) return;
+          refreshing = true;
+          window.location.reload();
         });
+        navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
+          .then((reg) => reg.update().catch(() => {}))
+          .catch((err) => {
+            console.warn("ServiceWorker não registrado:", err);
+          });
       });
     }
   </script>

@@ -45,7 +45,6 @@
     brandBadge: document.getElementById("brandBadge"),
     shopNameDisplay: document.getElementById("shopNameDisplay"),
     screenModeLabel: document.getElementById("screenModeLabel"),
-    chanceBadge: document.getElementById("chanceBadge"),
     clientTopbarActions: document.getElementById("clientTopbarActions"),
     adminTopbarActions: document.getElementById("adminTopbarActions"),
     soundToggleBtn: document.getElementById("soundToggleBtn"),
@@ -64,8 +63,6 @@
     spinAuthBadge: document.getElementById("spinAuthBadge"),
     spinBtn: document.getElementById("spinBtn"),
     statusHint: document.getElementById("statusHint"),
-    totalChancePill: document.getElementById("totalChancePill"),
-    footnoteChance: document.getElementById("footnoteChance"),
     prizesDisplayList: document.getElementById("prizesDisplayList"),
     confettiCanvas: document.getElementById("confettiCanvas"),
 
@@ -646,10 +643,6 @@
 
   // ==================== CLIENT RENDERING ====================
   function renderClientPrizesList() {
-    const available = getAvailablePrizes();
-    const totalWeight = available.reduce((s, p) => s + Number(p.weight), 0);
-    const overallChance = clamp(Number(state.winChancePercent) || 0, 0, 100);
-
     el.prizesDisplayList.innerHTML = "";
     if (state.prizes.length === 0) {
       el.prizesDisplayList.innerHTML = `<li class="empty-state">Nenhum prêmio cadastrado.</li>`;
@@ -660,11 +653,6 @@
       const outOfStock = prize.stock !== null && prize.stock !== "" && Number(prize.stock) <= 0;
       const inactive = Number(prize.weight) <= 0 || outOfStock;
 
-      let effectivePct = 0;
-      if (!inactive && totalWeight > 0) {
-        effectivePct = (overallChance * Number(prize.weight)) / totalWeight;
-      }
-
       const li = document.createElement("li");
       li.className = `prize-row${inactive ? " out-of-stock" : ""}`;
       li.innerHTML = `
@@ -674,7 +662,6 @@
         </div>
         <div class="prize-meta">
           <span>${inactive ? "Esgotado" : "Disponível"}</span>
-          <span class="prize-pct">${effectivePct.toFixed(1)}%</span>
         </div>
       `;
       el.prizesDisplayList.appendChild(li);
@@ -729,10 +716,6 @@
   function renderAll() {
     el.shopNameDisplay.textContent = state.shopName || "SEVERO'S";
     document.title = `${state.shopName || "SEVERO'S"} — Sorteio da Promoção`;
-    const chanceText = `${state.winChancePercent}%`;
-    el.chanceBadge.textContent = chanceText;
-    el.totalChancePill.textContent = `${chanceText} de chance`;
-    el.footnoteChance.textContent = chanceText;
     el.soundIcon.textContent = state.soundEnabled ? "🔊" : "🔇";
 
     el.promoTitleDisplay.textContent = state.promoTitle || DEFAULT_STATE.promoTitle;
