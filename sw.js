@@ -1,7 +1,8 @@
-const CACHE_NAME = "barber-sorteio-v1";
+const CACHE_NAME = "barber-sorteio-v2";
 const APP_ASSETS = [
   "./",
   "./index.html",
+  "./admin.html",
   "./styles.css",
   "./app.js",
   "./manifest.json",

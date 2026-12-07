@@ -9,7 +9,7 @@
     winChancePercent: 10,
     requireCustomerName: false,
     soundEnabled: true,
-    pinEnabled: false,
+    pinEnabled: true,
     pinCode: "1234",
     requireSpinCode: false,
     spinCode: "1234",
@@ -43,6 +43,7 @@
 
   const el = {
     // Topbar & Views
+    brandBadge: document.getElementById("brandBadge"),
     shopNameDisplay: document.getElementById("shopNameDisplay"),
     screenModeLabel: document.getElementById("screenModeLabel"),
     chanceBadge: document.getElementById("chanceBadge"),
@@ -50,7 +51,6 @@
     adminTopbarActions: document.getElementById("adminTopbarActions"),
     soundToggleBtn: document.getElementById("soundToggleBtn"),
     soundIcon: document.getElementById("soundIcon"),
-    openAdminBtn: document.getElementById("openAdminBtn"),
     authorizeAndGoClientBtn: document.getElementById("authorizeAndGoClientBtn"),
     backToClientBtn: document.getElementById("backToClientBtn"),
     clientView: document.getElementById("clientView"),
@@ -1010,8 +1010,23 @@
     el.resultModal.classList.add("hidden");
   });
 
-  // Navigation between Client and Admin
-  el.openAdminBtn.addEventListener("click", requestOpenAdmin);
+  // Navigation between Client and Admin (hidden 5-tap gesture on 💈 icon)
+  let secretTapCount = 0;
+  let secretTapTimer = null;
+  el.brandBadge.addEventListener("click", () => {
+    if (activeScreen !== "client" || isSpinning) return;
+    secretTapCount++;
+    clearTimeout(secretTapTimer);
+    if (secretTapCount >= 5) {
+      secretTapCount = 0;
+      requestOpenAdmin();
+      return;
+    }
+    secretTapTimer = setTimeout(() => {
+      secretTapCount = 0;
+    }, 1800);
+  });
+
   el.backToClientBtn.addEventListener("click", showClientScreen);
   el.authorizeAndGoClientBtn.addEventListener("click", () => {
     spinAuthorized = true;

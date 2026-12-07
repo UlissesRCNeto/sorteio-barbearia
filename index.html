@@ -22,7 +22,7 @@
   <div class="app-shell">
     <header class="topbar">
       <div class="brand">
-        <div class="brand-badge" aria-hidden="true">💈</div>
+        <div id="brandBadge" class="brand-badge" aria-hidden="true">💈</div>
         <div>
           <h1 id="shopNameDisplay" class="brand-title">Barbearia Clássica</h1>
           <p class="brand-subtitle">
@@ -36,9 +36,6 @@
         <button id="soundToggleBtn" class="btn btn-ghost" type="button" title="Alternar som">
           <span id="soundIcon">🔊</span>
           <span class="hide-mobile">Som</span>
-        </button>
-        <button id="openAdminBtn" class="btn btn-outline" type="button">
-          🔐 Área ADM
         </button>
       </div>
 
@@ -117,6 +114,9 @@
 
     <!-- ==================== TELA DO ADMINISTRADOR ==================== -->
     <section id="adminView" class="admin-layout hidden" aria-label="Painel do Administrador">
+      <div class="admin-access-note">
+        🔒 <strong>Modo exclusivo do Administrador:</strong> a tela do cliente não mostra nenhum botão para esta página. Para abrir o ADM no celular/tablet instalado, toque <strong>5× seguidas no ícone 💈</strong> no topo ou acesse <code>admin.html</code> / <code>#admin</code>.
+      </div>
       <!-- Metrics + Simulation -->
       <div class="admin-top-grid">
         <section class="card stats-card">
