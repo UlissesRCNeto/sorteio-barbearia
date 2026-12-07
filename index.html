@@ -3,35 +3,40 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sorteio da Barbearia</title>
+  <title>SEVERO'S — Sorteio da Promoção</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#d4af37" />
+  <meta name="theme-color" content="#1e232a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Sorteio Barber" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Severo's" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="barber-stripe-top" aria-hidden="true"></div>
+  <div class="architectural-stripe-top" aria-hidden="true"></div>
 
   <div class="app-shell">
     <header class="topbar">
       <div class="brand">
-        <div id="brandBadge" class="brand-badge" aria-hidden="true">💈</div>
+        <div id="brandBadge" class="brand-badge" aria-hidden="true" title="SEVERO'S">
+          <svg viewBox="0 0 100 100" class="brand-svg" aria-hidden="true">
+            <path d="M 21 76 A 38 38 0 1 1 79 76" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" />
+            <text x="50" y="67" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-weight="700" font-size="56" fill="currentColor">S</text>
+          </svg>
+        </div>
         <div>
-          <h1 id="shopNameDisplay" class="brand-title">Barbearia Clássica</h1>
+          <h1 id="shopNameDisplay" class="brand-title">SEVERO'S</h1>
           <p class="brand-subtitle">
             <span id="screenModeLabel">Bônus da Promoção</span> • <span id="chanceBadge">10%</span> de chance de ganhar
           </p>
         </div>
       </div>
 
-      <!-- Actions shown in Customer Screen -->
+      <!-- Actions shown in Customer Screen (Zero Admin UI) -->
       <div id="clientTopbarActions" class="topbar-actions">
         <button id="soundToggleBtn" class="btn btn-ghost" type="button" title="Alternar som">
           <span id="soundIcon">🔊</span>
@@ -44,7 +49,7 @@
         <button id="authorizeAndGoClientBtn" class="btn btn-outline" type="button">
           🔓 Liberar 1 Giro e Ir para Cliente
         </button>
-        <button id="backToClientBtn" class="btn btn-gold" type="button">
+        <button id="backToClientBtn" class="btn btn-primary" type="button">
           🎯 Tela do Cliente
         </button>
       </div>
@@ -54,7 +59,7 @@
     <main id="clientView" class="main-grid">
       <section class="wheel-stage card">
         <div class="promo-banner">
-          <span class="promo-pill">🎁 BÔNUS DA PROMOÇÃO</span>
+          <span class="promo-pill">BÔNUS DA PROMOÇÃO</span>
           <h2 id="promoTitleDisplay" class="promo-title">Gire a Roleta e Concorra a Prêmios!</h2>
           <p id="promoSubtitleDisplay" class="promo-subtitle">
             Benefício exclusivo da promoção • Concorra na hora a cortes, barba, produtos e muito mais.
@@ -82,8 +87,8 @@
 
         <div class="spin-controls">
           <div id="spinAuthBadge" class="spin-auth-badge hidden"></div>
-          <button id="spinBtn" class="btn btn-gold btn-lg" type="button">
-            🎰 Girar Roleta
+          <button id="spinBtn" class="btn btn-primary btn-lg" type="button">
+            Girar Roleta
           </button>
           <p id="statusHint" class="status-hint">Toque em girar para testar sua sorte na promoção!</p>
         </div>
@@ -106,7 +111,7 @@
           <ol class="rules-list">
             <li>Participe da promoção vigente na barbearia para ganhar direito ao giro.</li>
             <li>Se a roleta exigir liberação, solicite o código ao barbeiro ou administrador.</li>
-            <li>Caiu na fatia dourada? Mostre a tela premiada no balcão e retire na hora!</li>
+            <li>Caiu na fatia premiada? Mostre a tela vencedora no balcão e retire na hora!</li>
           </ol>
         </section>
       </aside>
@@ -115,21 +120,22 @@
     <!-- ==================== TELA DO ADMINISTRADOR ==================== -->
     <section id="adminView" class="admin-layout hidden" aria-label="Painel do Administrador">
       <div class="admin-access-note">
-        🔒 <strong>Modo exclusivo do Administrador:</strong> a tela do cliente não mostra nenhum botão para esta página. Para abrir o ADM no celular/tablet instalado, toque <strong>5× seguidas no ícone 💈</strong> no topo ou acesse <code>admin.html</code> / <code>#admin</code>.
+        🔒 <strong>Acesso protegido por senha:</strong> a tela do cliente não exibe nenhum botão administrativo. Para abrir este painel de login oculto na página do cliente, toque <strong>5× seguidas no emblema (S)</strong> no topo, pressione <code>Ctrl + Shift + A</code> no computador ou acesse <code>admin.html</code>.
       </div>
+
       <!-- Metrics + Simulation -->
       <div class="admin-top-grid">
         <section class="card stats-card">
           <div class="section-header">
             <h2 class="section-title">📊 Desempenho da Promoção</h2>
-            <span id="adminSpinCodeStatus" class="chance-pill">Código livre</span>
+            <span id="adminSpinCodeStatus" class="chance-pill">Giro livre</span>
           </div>
           <div class="stats-grid">
             <div class="stat-box">
               <span class="stat-label">Total de Giros</span>
               <strong id="statTotalSpins" class="stat-value">0</strong>
             </div>
-            <div class="stat-box stat-box-gold">
+            <div class="stat-box stat-box-accent">
               <span class="stat-label">Prêmios Ganhos</span>
               <strong id="statTotalWins" class="stat-value">0</strong>
             </div>
@@ -200,20 +206,16 @@
 
               <div id="spinCodeConfigRow" class="sub-config-box hidden">
                 <label for="spinCodeInput">Código de liberação do giro</label>
-                <input id="spinCodeInput" type="text" maxlength="20" class="input-field input-medium" placeholder="Ex: BARBER10 ou 4321" />
-                <p id="spinCodePinWarning" class="tip-warning hidden">
-                  💡 Dica: ative também o PIN da Área ADM abaixo para impedir que clientes acessem este código.
-                </p>
+                <input id="spinCodeInput" type="text" maxlength="20" class="input-field input-medium" placeholder="Ex: SEVERO10 ou 4321" />
               </div>
 
-              <label class="checkbox-label">
-                <input id="pinEnabledCheckbox" type="checkbox" />
-                <span>Proteger Área ADM com PIN</span>
-              </label>
-
-              <div id="pinConfigRow" class="sub-config-box hidden">
-                <label for="pinCodeInput">PIN de acesso à Área ADM (números)</label>
-                <input id="pinCodeInput" type="text" inputmode="numeric" maxlength="10" class="input-field input-narrow" placeholder="Ex: 1234" />
+              <div class="sub-config-box">
+                <label for="pinCodeInput">🔐 Senha de acesso à Área ADM (obrigatória)</label>
+                <div class="password-row">
+                  <input id="pinCodeInput" type="password" maxlength="32" class="input-field input-medium" placeholder="Defina a senha do ADM" autocomplete="new-password" />
+                  <button id="toggleAdminPwdBtn" class="btn btn-ghost btn-sm" type="button" title="Mostrar ou ocultar senha">👁️</button>
+                </div>
+                <span class="small-muted">Padrão inicial: <code>1234</code> — altere para uma senha sua.</span>
               </div>
             </div>
 
@@ -221,7 +223,7 @@
               <button id="resetDefaultsBtn" class="btn btn-ghost-danger btn-sm" type="button">Restaurar padrão</button>
               <div class="footer-right">
                 <span id="adminSaveStatus" class="save-status hidden">✅ Alterações salvas!</span>
-                <button id="saveSettingsBtn" class="btn btn-gold" type="button">💾 Salvar Configurações</button>
+                <button id="saveSettingsBtn" class="btn btn-primary" type="button">💾 Salvar Configurações</button>
               </div>
             </div>
           </div>
@@ -289,7 +291,7 @@
       <h2 id="resultTitle" class="result-title">Parabéns!</h2>
       <p id="resultMessage" class="result-message"></p>
       <div id="resultCustomerTag" class="result-customer hidden"></div>
-      <button id="closeResultBtn" class="btn btn-gold btn-lg" type="button">Continuar</button>
+      <button id="closeResultBtn" class="btn btn-primary btn-lg" type="button">Continuar</button>
     </div>
   </div>
 
@@ -312,23 +314,30 @@
       <p id="spinAuthError" class="error-text hidden">Código incorreto. Solicite ao administrador.</p>
       <div class="modal-actions modal-actions-spread">
         <button id="unlockOnlyBtn" class="btn btn-outline btn-sm" type="button">Liberar para Cliente</button>
-        <button id="unlockAndSpinBtn" class="btn btn-gold btn-sm" type="button">Liberar e Girar</button>
+        <button id="unlockAndSpinBtn" class="btn btn-primary btn-sm" type="button">Liberar e Girar</button>
       </div>
     </div>
   </div>
 
-  <!-- Admin PIN Modal -->
+  <!-- Hidden Admin Password Login Modal -->
   <div id="pinModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
     <div class="modal-card modal-sm">
       <div class="modal-header">
-        <h2 id="pinModalTitle">🔒 Acesso do Administrador</h2>
+        <h2 id="pinModalTitle">🔒 Login do Administrador</h2>
         <button id="closePinBtn" class="icon-close" type="button" aria-label="Fechar">✕</button>
       </div>
-      <p class="modal-desc">Digite o PIN para acessar a tela de administração.</p>
-      <input id="pinInput" type="password" inputmode="numeric" maxlength="10" placeholder="Digite o PIN" class="input-field" />
-      <p id="pinError" class="error-text hidden">PIN incorreto. Tente novamente.</p>
+      <p class="modal-desc">Área restrita. Digite a senha do administrador para entrar.</p>
+      <input
+        id="pinInput"
+        type="password"
+        maxlength="32"
+        placeholder="Digite a senha"
+        class="input-field"
+        autocomplete="current-password"
+      />
+      <p id="pinError" class="error-text hidden">Senha incorreta. Tente novamente.</p>
       <div class="modal-actions">
-        <button id="confirmPinBtn" class="btn btn-gold" type="button">Entrar na Área ADM</button>
+        <button id="confirmPinBtn" class="btn btn-primary" type="button">Entrar na Área ADM</button>
       </div>
     </div>
   </div>

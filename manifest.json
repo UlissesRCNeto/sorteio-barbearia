@@ -1,13 +1,13 @@
 {
-  "name": "Sorteio da Barbearia",
-  "short_name": "Sorteio Barber",
-  "description": "Roleta promocional de sorteio para barbearia com 10% de chance de prêmio.",
+  "name": "Severo's — Sorteio da Barbearia",
+  "short_name": "Severo's",
+  "description": "Roleta promocional de sorteio da Barbearia Severo's com 10% de chance de prêmio.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0c0e12",
-  "theme_color": "#d4af37",
+  "background_color": "#f5f4f0",
+  "theme_color": "#1e232a",
   "lang": "pt-BR",
   "icons": [
     {

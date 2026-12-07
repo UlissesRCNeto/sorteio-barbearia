@@ -3,13 +3,12 @@
   const MAX_HISTORY = 500;
 
   const DEFAULT_STATE = {
-    shopName: "Barbearia Clássica",
+    shopName: "SEVERO'S",
     promoTitle: "Gire a Roleta e Concorra a Prêmios!",
     promoSubtitle: "Benefício exclusivo da promoção • Concorra na hora a cortes, barba, produtos e muito mais.",
     winChancePercent: 10,
     requireCustomerName: false,
     soundEnabled: true,
-    pinEnabled: true,
     pinCode: "1234",
     requireSpinCode: false,
     spinCode: "1234",
@@ -88,10 +87,8 @@
     requireSpinCodeCheckbox: document.getElementById("requireSpinCodeCheckbox"),
     spinCodeConfigRow: document.getElementById("spinCodeConfigRow"),
     spinCodeInput: document.getElementById("spinCodeInput"),
-    spinCodePinWarning: document.getElementById("spinCodePinWarning"),
-    pinEnabledCheckbox: document.getElementById("pinEnabledCheckbox"),
-    pinConfigRow: document.getElementById("pinConfigRow"),
     pinCodeInput: document.getElementById("pinCodeInput"),
+    toggleAdminPwdBtn: document.getElementById("toggleAdminPwdBtn"),
     resetDefaultsBtn: document.getElementById("resetDefaultsBtn"),
     adminSaveStatus: document.getElementById("adminSaveStatus"),
     saveSettingsBtn: document.getElementById("saveSettingsBtn"),
@@ -137,7 +134,7 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return cloneDefault();
       const parsed = JSON.parse(raw);
-      return {
+      const merged = {
         ...cloneDefault(),
         ...parsed,
         prizes: Array.isArray(parsed.prizes) && parsed.prizes.length > 0
@@ -145,6 +142,13 @@
           : cloneDefault().prizes,
         history: Array.isArray(parsed.history) ? parsed.history : []
       };
+      if (!merged.shopName || merged.shopName === "Barbearia Clássica") {
+        merged.shopName = DEFAULT_STATE.shopName;
+      }
+      if (!merged.pinCode || !String(merged.pinCode).trim()) {
+        merged.pinCode = DEFAULT_STATE.pinCode;
+      }
+      return merged;
     } catch {
       return cloneDefault();
     }
@@ -240,7 +244,7 @@
 
     const winLabel = available.length === 1
       ? `${available[0].emoji || "🎁"} ${available[0].name}`
-      : "🏆 PRÊMIO!";
+      : "★ PRÊMIO!";
 
     const winIndices = new Set();
     if (winSlicesCount > 0) {
@@ -290,17 +294,17 @@
 
       if (slice.isWin) {
         const grad = ctx.createRadialGradient(cx, cy, 20, cx, cy, radius);
-        grad.addColorStop(0, "#fff2b2");
-        grad.addColorStop(0.55, "#e6be4c");
-        grad.addColorStop(1, "#b88a1e");
+        grad.addColorStop(0, "#2f3642");
+        grad.addColorStop(0.65, "#1e232a");
+        grad.addColorStop(1, "#14181d");
         ctx.fillStyle = grad;
       } else {
-        ctx.fillStyle = i % 2 === 0 ? "#1b212d" : "#252c3b";
+        ctx.fillStyle = i % 2 === 0 ? "#faf9f6" : "#eae8e1";
       }
       ctx.fill();
 
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = slice.isWin ? "#fff7d6" : "rgba(255,255,255,0.12)";
+      ctx.lineWidth = slice.isWin ? 2.5 : 1.5;
+      ctx.strokeStyle = slice.isWin ? "#c8b087" : "rgba(30, 35, 42, 0.14)";
       ctx.stroke();
 
       ctx.save();
@@ -309,9 +313,11 @@
       ctx.textAlign = "right";
       ctx.textBaseline = "middle";
 
-      const fontSize = n > 12 ? 13 : 15;
-      ctx.font = slice.isWin ? `700 ${fontSize + 2}px Inter, sans-serif` : `600 ${fontSize}px Inter, sans-serif`;
-      ctx.fillStyle = slice.isWin ? "#111318" : "#d1d5db";
+      const fontSize = n > 12 ? 12 : 14;
+      ctx.font = slice.isWin
+        ? `700 ${fontSize + 2}px Montserrat, sans-serif`
+        : `600 ${fontSize}px Montserrat, sans-serif`;
+      ctx.fillStyle = slice.isWin ? "#f7f3e8" : "#1e232a";
 
       const text = slice.label.length > 18 ? slice.label.slice(0, 17) + "…" : slice.label;
       ctx.fillText(text, radius - 22, 0);
@@ -321,7 +327,7 @@
     ctx.beginPath();
     ctx.arc(cx, cy, radius, 0, 2 * Math.PI);
     ctx.lineWidth = 4;
-    ctx.strokeStyle = "#d4af37";
+    ctx.strokeStyle = "#1e232a";
     ctx.stroke();
   }
 
@@ -510,7 +516,7 @@
       el.statusHint.textContent = `🎉 ${entry.customer} ganhou: ${outcome.prize.name}!`;
     } else {
       playLoseSound();
-      el.resultEmoji.textContent = "💈";
+      el.resultEmoji.textContent = "✂️";
       el.resultTitle.textContent = "Não foi dessa vez!";
       el.resultMessage.textContent = "Obrigado por participar da nossa promoção! Boa sorte na próxima visita.";
       el.statusHint.textContent = "Toque em girar para testar sua sorte na promoção!";
@@ -532,7 +538,7 @@
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
 
-    const colors = ["#f3d26b", "#d4af37", "#ffffff", "#d94343", "#2f6fed"];
+    const colors = ["#1e232a", "#4b5563", "#c8b087", "#e6decb", "#ffffff"];
     const particles = Array.from({ length: 120 }, () => ({
       x: canvas.width / 2 + (Math.random() - 0.5) * 180,
       y: canvas.height / 2 - 40,
@@ -590,7 +596,7 @@
     }
   }
 
-  // ==================== SCREEN ROUTING ====================
+  // ==================== SCREEN ROUTING & MANDATORY PASSWORD ====================
   function showClientScreen() {
     activeScreen = "client";
     el.clientView.classList.remove("hidden");
@@ -621,18 +627,15 @@
 
   function requestOpenAdmin() {
     if (isSpinning) return;
-    if (state.pinEnabled && state.pinCode) {
-      el.pinInput.value = "";
-      el.pinError.classList.add("hidden");
-      el.pinModal.classList.remove("hidden");
-      el.pinInput.focus();
-    } else {
-      showAdminScreen();
-    }
+    el.pinInput.value = "";
+    el.pinError.classList.add("hidden");
+    el.pinModal.classList.remove("hidden");
+    el.pinInput.focus();
   }
 
   function confirmPin() {
-    if (el.pinInput.value.trim() === state.pinCode) {
+    const expected = (state.pinCode || DEFAULT_STATE.pinCode).trim();
+    if (el.pinInput.value.trim() === expected) {
       el.pinModal.classList.add("hidden");
       showAdminScreen();
     } else {
@@ -682,7 +685,7 @@
     if (!state.requireSpinCode) {
       el.spinAuthBadge.classList.add("hidden");
       el.spinAuthBadge.classList.remove("unlocked");
-      el.spinBtn.textContent = "🎰 Girar Roleta";
+      el.spinBtn.textContent = "Girar Roleta";
       return;
     }
 
@@ -690,7 +693,7 @@
     if (spinAuthorized) {
       el.spinAuthBadge.textContent = "🔓 1 giro liberado! Pode girar a roleta";
       el.spinAuthBadge.classList.add("unlocked");
-      el.spinBtn.textContent = "🎰 Girar Roleta";
+      el.spinBtn.textContent = "Girar Roleta";
     } else {
       el.spinAuthBadge.textContent = "🔒 Requer código de liberação do administrador";
       el.spinAuthBadge.classList.remove("unlocked");
@@ -724,8 +727,8 @@
   }
 
   function renderAll() {
-    el.shopNameDisplay.textContent = state.shopName || "Barbearia";
-    document.title = `${state.shopName || "Barbearia"} — Sorteio da Promoção`;
+    el.shopNameDisplay.textContent = state.shopName || "SEVERO'S";
+    document.title = `${state.shopName || "SEVERO'S"} — Sorteio da Promoção`;
     const chanceText = `${state.winChancePercent}%`;
     el.chanceBadge.textContent = chanceText;
     el.totalChancePill.textContent = `${chanceText} de chance`;
@@ -748,11 +751,8 @@
 
   // ==================== ADMIN RENDERING & ACTIONS ====================
   function updateAdminToggleRows() {
-    const pinOn = el.pinEnabledCheckbox.checked;
     const spinCodeOn = el.requireSpinCodeCheckbox.checked;
-    el.pinConfigRow.classList.toggle("hidden", !pinOn);
     el.spinCodeConfigRow.classList.toggle("hidden", !spinCodeOn);
-    el.spinCodePinWarning.classList.toggle("hidden", !(spinCodeOn && !pinOn));
   }
 
   function populateAdminForm() {
@@ -764,8 +764,8 @@
     el.requireNameCheckbox.checked = state.requireCustomerName;
     el.requireSpinCodeCheckbox.checked = Boolean(state.requireSpinCode);
     el.spinCodeInput.value = state.spinCode || "1234";
-    el.pinEnabledCheckbox.checked = state.pinEnabled;
-    el.pinCodeInput.value = state.pinCode || "1234";
+    el.pinCodeInput.value = state.pinCode || DEFAULT_STATE.pinCode;
+    el.pinCodeInput.type = "password";
     updateAdminToggleRows();
 
     el.adminSaveStatus.classList.add("hidden");
@@ -855,15 +855,21 @@
       return;
     }
 
-    state.shopName = el.shopNameInput.value.trim() || "Barbearia";
+    const adminPwdVal = el.pinCodeInput.value.trim();
+    if (!adminPwdVal) {
+      alert("Defina uma senha de acesso para a Área ADM.");
+      el.pinCodeInput.focus();
+      return;
+    }
+
+    state.shopName = el.shopNameInput.value.trim() || "SEVERO'S";
     state.promoTitle = el.promoTitleInput.value.trim() || DEFAULT_STATE.promoTitle;
     state.promoSubtitle = el.promoSubtitleInput.value.trim() || DEFAULT_STATE.promoSubtitle;
     state.winChancePercent = clamp(Number(el.winChanceInput.value) || 0, 0, 100);
     state.requireCustomerName = el.requireNameCheckbox.checked;
     state.requireSpinCode = el.requireSpinCodeCheckbox.checked;
     state.spinCode = spinCodeVal || "1234";
-    state.pinEnabled = el.pinEnabledCheckbox.checked;
-    state.pinCode = el.pinCodeInput.value.trim() || "1234";
+    state.pinCode = adminPwdVal;
     state.prizes = cleanPrizes;
     spinAuthorized = false;
 
@@ -977,7 +983,7 @@
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `sorteios-barbearia-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `sorteios-severos-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -1010,7 +1016,8 @@
     el.resultModal.classList.add("hidden");
   });
 
-  // Navigation between Client and Admin (hidden 5-tap gesture on 💈 icon)
+  // Hidden Admin Login triggers inside Customer Page:
+  // 1) 5 rapid taps on the (S) emblem
   let secretTapCount = 0;
   let secretTapTimer = null;
   el.brandBadge.addEventListener("click", () => {
@@ -1025,6 +1032,16 @@
     secretTapTimer = setTimeout(() => {
       secretTapCount = 0;
     }, 1800);
+  });
+
+  // 2) Keyboard shortcut Ctrl+Shift+A
+  window.addEventListener("keydown", (e) => {
+    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "a") {
+      e.preventDefault();
+      if (activeScreen === "client" && !isSpinning) {
+        requestOpenAdmin();
+      }
+    }
   });
 
   el.backToClientBtn.addEventListener("click", showClientScreen);
@@ -1042,7 +1059,7 @@
     if (e.key === "Enter") verifySpinAuth(true);
   });
 
-  // PIN Modal
+  // Hidden Admin Password Modal
   function cancelPinModal() {
     el.pinModal.classList.add("hidden");
     if (window.location.hash === "#admin" && activeScreen === "client") {
@@ -1055,8 +1072,11 @@
     if (e.key === "Enter") confirmPin();
   });
 
+  el.toggleAdminPwdBtn.addEventListener("click", () => {
+    el.pinCodeInput.type = el.pinCodeInput.type === "password" ? "text" : "password";
+  });
+
   // Admin Form & Prizes
-  el.pinEnabledCheckbox.addEventListener("change", updateAdminToggleRows);
   el.requireSpinCodeCheckbox.addEventListener("change", updateAdminToggleRows);
   el.winChanceInput.addEventListener("input", updateEditorPercentagesOnly);
   el.saveSettingsBtn.addEventListener("click", saveAdminSettings);
